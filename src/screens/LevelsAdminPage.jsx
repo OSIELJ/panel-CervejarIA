@@ -22,9 +22,9 @@ import { getLevels, updateLevel } from '../services/levelsService';
 
 const LevelsAdminPage = () => {
   const [levels, setLevels] = useState({
-    bronze: { title: '', range: '', perks: [] },
-    silver: { title: '', range: '', perks: [] },
-    gold: { title: '', range: '', perks: [] }
+    bronze: { title: '', range: '', minPointsToMaintain: '', perks: [] },
+    silver: { title: '', range: '', minPointsToMaintain: '', perks: [] },
+    gold: { title: '', range: '', minPointsToMaintain: '', perks: [] }
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState({});
@@ -92,7 +92,13 @@ const LevelsAdminPage = () => {
       setSaving(prev => ({ ...prev, [levelId]: true }));
       setError('');
       
-      await updateLevel(levelId, levels[levelId]);
+      // Prepara os dados, removendo minPointsToMaintain se estiver vazio
+      const dataToSave = { ...levels[levelId] };
+      if (!dataToSave.minPointsToMaintain || dataToSave.minPointsToMaintain === '') {
+        delete dataToSave.minPointsToMaintain;
+      }
+      
+      await updateLevel(levelId, dataToSave);
       
       setSuccess(`Nível ${levelId.charAt(0).toUpperCase() + levelId.slice(1)} salvo com sucesso!`);
     } catch (err) {
@@ -164,6 +170,17 @@ const LevelsAdminPage = () => {
                   onChange={(e) => handleLevelChange(config.id, 'range', e.target.value)}
                   margin="normal"
                   placeholder="ex: 0 - 100 pontos"
+                />
+
+                <TextField
+                  fullWidth
+                  label="Pontos Mínimos para Manter Nível (Opcional)"
+                  value={level.minPointsToMaintain || ''}
+                  onChange={(e) => handleLevelChange(config.id, 'minPointsToMaintain', e.target.value)}
+                  margin="normal"
+                  placeholder="ex: 50 pontos"
+                  type="number"
+                  helperText="Deixe vazio se não houver limite mínimo"
                 />
 
                 <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>

@@ -6,6 +6,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
  * @typedef {Object} LevelData
  * @property {string} title - Título do nível (ex: "Bronze")
  * @property {string} range - Faixa de pontos (ex: "0 - 100 pontos")
+ * @property {string|number} [minPointsToMaintain] - Pontos mínimos para manter o nível (opcional)
  * @property {string[]} perks - Array de benefícios
  */
 
@@ -23,12 +24,18 @@ export const getLevels = async () => {
       const levelSnap = await getDoc(levelRef);
       
       if (levelSnap.exists()) {
-        levels[levelId] = levelSnap.data();
+        const levelData = levelSnap.data();
+        // Garante que minPointsToMaintain existe, mesmo que seja vazio
+        levels[levelId] = {
+          ...levelData,
+          minPointsToMaintain: levelData.minPointsToMaintain || ''
+        };
       } else {
         // Inicializa com valores padrão se não existir
         levels[levelId] = {
           title: levelId.charAt(0).toUpperCase() + levelId.slice(1),
           range: '',
+          minPointsToMaintain: '',
           perks: []
         };
       }
@@ -68,13 +75,19 @@ export const getLevel = async (levelId) => {
     const levelSnap = await getDoc(levelRef);
     
     if (levelSnap.exists()) {
-      return levelSnap.data();
+      const levelData = levelSnap.data();
+      // Garante que minPointsToMaintain existe, mesmo que seja vazio
+      return {
+        ...levelData,
+        minPointsToMaintain: levelData.minPointsToMaintain || ''
+      };
     }
     
     // Retorna valores padrão se não existir
     return {
       title: levelId.charAt(0).toUpperCase() + levelId.slice(1),
       range: '',
+      minPointsToMaintain: '',
       perks: []
     };
   } catch (error) {
